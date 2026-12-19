@@ -14,7 +14,7 @@ noncomputable section
 namespace Sine
 
 /-- The Fourier-Laplace transform of a density on a finite interval. -/
-def finiteFourierLaplace (a b : ℝ) (f : ℝ → ℂ) (z : ℂ) : ℂ :=
+@[expose] def finiteFourierLaplace (a b : ℝ) (f : ℝ → ℂ) (z : ℂ) : ℂ :=
   ∫ t in a..b, f t * Complex.exp (Complex.I * t * z)
 
 private lemma abs_le_of_mem_uIoc {a b t C : ℝ} (hC : C = max |a| |b|) (ht : t ∈ Ι a b) :
@@ -25,6 +25,10 @@ private lemma abs_le_of_mem_uIoc {a b t C : ℝ} (hC : C = max |a| |b|) (ht : t 
     exact abs_le_max_abs_abs ht.1.le ht.2
   · rw [uIoc_of_ge hab] at ht
     exact (abs_le_max_abs_abs ht.1.le ht.2).trans_eq (max_comm _ _)
+
+/-- The defining formula for the finite Fourier-Laplace transform. -/
+theorem finiteFourierLaplace_def (a b : ℝ) (f : ℝ → ℂ) (z : ℂ) :
+    finiteFourierLaplace a b f z = ∫ t in a..b, f t * Complex.exp (Complex.I * t * z) := rfl
 
 /-- Finite-interval Fourier-Laplace transforms of continuous densities are entire. -/
 theorem differentiable_finiteFourierLaplace {a b : ℝ} {f : ℝ → ℂ} (hf : Continuous f) :
