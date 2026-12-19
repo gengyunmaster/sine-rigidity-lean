@@ -10,3 +10,4 @@ import Proof.TransformRealDecay
 import Proof.SmoothConvolution
 import Proof.UnitFourier
 import Proof.SpectralResidual
+import Proof.BoundedKernelFubini

@@ -27,3 +27,4 @@ import Proof
 #print axioms Sine.tsupport_spectralResidual_subset
 #print axioms Sine.spectralResidual_pairing
 #print axioms Sine.pairing_eq_cutoff
+#print axioms Sine.integral_bounded_kernel_swap
