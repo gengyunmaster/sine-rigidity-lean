@@ -64,4 +64,21 @@ theorem expTransform_sq_eq_second_deriv (q : ℂ) {a b : ℝ} {f : ℝ → ℂ}
     _ = -(-expTransform q a b (deriv (deriv f))) := by rw [h2]
     _ = expTransform q a b (deriv (deriv f)) := by ring
 
+/-- The second-derivative representation of a finite Fourier-Laplace transform. -/
+theorem finiteFourierLaplace_eq_second_deriv_div (a b : ℝ) {f : ℝ → ℂ}
+    (hf : ContDiff ℝ 1 f) (hdf : ContDiff ℝ 1 (deriv f)) (hfa : f a = 0) (hfb : f b = 0)
+    (hdfa : deriv f a = 0) (hdfb : deriv f b = 0) {z : ℂ} (hz : z ≠ 0) :
+    finiteFourierLaplace a b f z = -finiteFourierLaplace a b (deriv (deriv f)) z / z ^ 2 := by
+  have h := expTransform_sq_eq_second_deriv (Complex.I * z) hf hdf hfa hfb hdfa hdfb
+  rw [← finiteFourierLaplace_eq_expTransform, ← finiteFourierLaplace_eq_expTransform] at h
+  have hq : (Complex.I * z) ^ 2 = -(z ^ 2) := by
+    rw [mul_pow, Complex.I_sq]
+    ring
+  rw [hq] at h
+  apply (eq_div_iff (pow_ne_zero 2 hz)).mpr
+  calc
+    finiteFourierLaplace a b f z * z ^ 2 =
+        -((-(z ^ 2)) * finiteFourierLaplace a b f z) := by ring
+    _ = -finiteFourierLaplace a b (deriv (deriv f)) z := by rw [h]
+
 end Sine

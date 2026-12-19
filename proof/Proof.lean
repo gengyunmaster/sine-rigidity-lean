@@ -5,3 +5,4 @@ import Proof.Bandlimited
 import Proof.ExponentialEnvelope
 import Proof.FiniteTransform
 import Proof.TransformIntegration
+import Proof.TransformDecay
