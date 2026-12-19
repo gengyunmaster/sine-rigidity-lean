@@ -5,3 +5,5 @@ import Proof
 #print axioms Sine.exists_eq_sin_add_cos_of_extremal
 #print axioms Sine.entire_eq_sin_of_real_extremal
 #print axioms Sine.unit_envelope_of_approx
+#print axioms Sine.differentiable_finiteFourierLaplace
+#print axioms Sine.norm_finiteFourierLaplace_le
