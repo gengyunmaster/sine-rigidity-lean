@@ -29,3 +29,4 @@ import Proof
 #print axioms Sine.pairing_eq_cutoff
 #print axioms Sine.integral_bounded_kernel_swap
 #print axioms Sine.integral_frequency_space_swap
+#print axioms Sine.cutoffKernelIntegral

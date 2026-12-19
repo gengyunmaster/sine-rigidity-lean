@@ -14,7 +14,7 @@ noncomputable section
 namespace Sine
 
 /-- The forward Fourier-Laplace kernel on the complex plane. -/
-def smoothKernel (a b : ℝ) (χ : ℝ → ℂ) (w : ℂ) : ℂ :=
+@[expose] def smoothKernel (a b : ℝ) (χ : ℝ → ℂ) (w : ℂ) : ℂ :=
   finiteFourierLaplace a b χ (-w)
 
 /-- Convolution of a function with a translated smooth Fourier-Laplace kernel. -/
