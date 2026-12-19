@@ -22,3 +22,4 @@ import Proof
 #print axioms Sine.norm_smoothConvolution_le
 #print axioms Sine.unitForward_apply
 #print axioms Sine.unitInverse_apply
+#print axioms Sine.unitForward_unitInverse

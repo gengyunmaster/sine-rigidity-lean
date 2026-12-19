@@ -2,6 +2,8 @@ module
 
 public import Mathlib.Analysis.Distribution.SchwartzSpace.Fourier
 public import Mathlib.Analysis.Fourier.FourierTransform
+public import Mathlib.Analysis.Fourier.Inversion
+public import Mathlib.MeasureTheory.Measure.Haar.NormedSpace
 public import Mathlib.Tactic
 
 open MeasureTheory SchwartzMap FourierTransform
@@ -59,5 +61,49 @@ lemma unitInverse_apply (ψ : 𝓢(ℝ, ℂ)) (s : ℝ) :
   congr 1
   push_cast
   field_simp [Real.two_pi_pos.ne']
+
+lemma unitForward_mathlib (ψ : 𝓢(ℝ, ℂ)) (t : ℝ) :
+    unitForward ψ t = (𝓕 (ψ : ℝ → ℂ)) ((2 * Real.pi)⁻¹ * t) := by
+  rw [unitForward, SchwartzMap.compCLMOfContinuousLinearEquiv_apply]
+  simp only [Function.comp_apply, unitScale_apply, SchwartzMap.fourier_coe]
+
+lemma unitInverse_mathlib (ψ : 𝓢(ℝ, ℂ)) (x : ℝ) :
+    unitInverse ψ x = (2 * Real.pi : ℂ)⁻¹ * (𝓕⁻ (ψ : ℝ → ℂ)) ((2 * Real.pi)⁻¹ * x) := by
+  rw [unitInverse]
+  change (2 * Real.pi : ℂ)⁻¹ *
+    (SchwartzMap.compCLMOfContinuousLinearEquiv ℂ unitScale (𝓕⁻ ψ)) x = _
+  rw [SchwartzMap.compCLMOfContinuousLinearEquiv_apply]
+  simp only [Function.comp_apply, unitScale_apply, SchwartzMap.fourierInv_coe]
+
+/-- The normalized unit-frequency transforms are inverse to each other. -/
+theorem unitForward_unitInverse (ψ : 𝓢(ℝ, ℂ)) : unitForward (unitInverse ψ) = ψ := by
+  ext t
+  let c : ℝ := (2 * Real.pi)⁻¹
+  let g : ℝ → ℂ := fun u => (2 * Real.pi : ℂ)⁻¹ *
+    (Complex.exp ((↑(-2 * Real.pi * u * t) : ℝ) * Complex.I) * (𝓕⁻ (ψ : ℝ → ℂ)) u)
+  rw [unitForward_mathlib, Real.fourier_real_eq_integral_exp_smul]
+  have hchange : (∫ x : ℝ, Complex.exp ((↑(-2 * Real.pi * x * (c * t)) : ℝ) * Complex.I) •
+      unitInverse ψ x) = ∫ x : ℝ, g (c * x) := by
+    apply integral_congr_ae
+    filter_upwards with x
+    rw [unitInverse_mathlib]
+    dsimp [g, c]
+    push_cast
+    field_simp [Real.two_pi_pos.ne']
+  rw [hchange, Measure.integral_comp_mul_left g c]
+  have hcpos : 0 < c⁻¹ := by dsimp [c]; positivity
+  rw [abs_of_pos hcpos, Complex.real_smul]
+  have hgint : (∫ u : ℝ, g u) = (2 * Real.pi : ℂ)⁻¹ *
+      (𝓕 (𝓕⁻ (ψ : ℝ → ℂ))) t := by
+    dsimp [g]
+    rw [integral_const_mul, Real.fourier_real_eq_integral_exp_smul]
+    simp only [smul_eq_mul]
+  rw [hgint]
+  have hfactor : ((c⁻¹ : ℝ) : ℂ) * (2 * Real.pi : ℂ)⁻¹ = 1 := by
+    dsimp [c]
+    push_cast
+    field_simp [Real.two_pi_pos.ne']
+  rw [← mul_assoc, hfactor, one_mul]
+  exact congrFun (ψ.continuous.fourier_fourierInv_eq ψ.integrable (𝓕 ψ).integrable) t
 
 end Sine
