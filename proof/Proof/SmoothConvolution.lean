@@ -4,7 +4,7 @@ public import Proof.TransformRealDecay
 public import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 public import Mathlib.Tactic
 
-open Filter MeasureTheory Set
+open Filter MeasureTheory Set Metric
 open scoped Topology Complex Interval
 
 public section
@@ -32,6 +32,76 @@ theorem hasDerivAt_smoothKernel_sub {a b : ℝ} {χ : ℝ → ℂ} (hχ : Contin
   have h := hasDerivAt_finiteFourierLaplace (a := a) (b := b) hχ (z - (t : ℂ))
   have hcomp := h.comp z ((hasDerivAt_id z).sub_const (t : ℂ))
   simpa [smoothKernel, Function.comp_def, neg_sub] using hcomp
+
+private lemma norm_smoothKernel_le_aux {a b : ℝ} (hab : a ≤ b) {χ : ℝ → ℂ}
+    (hχ : ContDiff ℝ 1 χ) (hχd : ContDiff ℝ 1 (deriv χ)) (ha : χ a = 0) (hb : χ b = 0)
+    (hda : deriv χ a = 0) (hdb : deriv χ b = 0) (w : ℂ) :
+    ‖smoothKernel a b χ w‖ ≤
+      4 * ((∫ t in a..b, ‖χ t‖) + (∫ t in a..b, ‖deriv (deriv χ) t‖)) *
+        Real.exp ((max |a| |b|) * |w.im|) / (1 + |w.re|) ^ 2 := by
+  simpa [smoothKernel] using norm_finiteFourierLaplace_le_real_denominator hab hχ hχd ha hb hda hdb (-w)
+
+/-- A uniform kernel bound for parameters in the unit ball around `z₀`. -/
+theorem norm_smoothKernel_uniform {a b : ℝ} (hab : a ≤ b) {g : ℝ → ℂ}
+    (hg : ContDiff ℝ 1 g) (hgd : ContDiff ℝ 1 (deriv g)) (ha : g a = 0) (hb : g b = 0)
+    (hda : deriv g a = 0) (hdb : deriv g b = 0) (z₀ z : ℂ) (hz : z ∈ ball z₀ 1) (t : ℝ) :
+    ‖smoothKernel a b g ((t : ℂ) - z)‖ ≤
+      16 * ((∫ s in a..b, ‖g s‖) + (∫ s in a..b, ‖deriv (deriv g) s‖)) *
+        Real.exp ((max |a| |b|) * (|z₀.im| + 1)) * ((1 + |t - z₀.re|) ^ 2)⁻¹ := by
+  let A : ℝ := (∫ s in a..b, ‖g s‖) + (∫ s in a..b, ‖deriv (deriv g) s‖)
+  let C : ℝ := 4 * A * Real.exp ((max |a| |b|) * (|z₀.im| + 1))
+  have hA : 0 ≤ A := by
+    dsimp [A]
+    have h0 : 0 ≤ ∫ s in a..b, ‖g s‖ :=
+      intervalIntegral.integral_nonneg hab (fun _ _ => norm_nonneg _)
+    have h2 : 0 ≤ ∫ s in a..b, ‖deriv (deriv g) s‖ :=
+      intervalIntegral.integral_nonneg hab (fun _ _ => norm_nonneg _)
+    linarith
+  have hC : 0 ≤ C := by dsimp [C]; positivity
+  have hznorm : ‖z - z₀‖ < 1 := by rwa [mem_ball_iff_norm] at hz
+  have him : |z.im| ≤ |z₀.im| + 1 := by
+    have hi := Complex.abs_im_le_norm (z - z₀)
+    simp only [Complex.sub_im] at hi
+    have htri : |z.im| ≤ |z.im - z₀.im| + |z₀.im| := by
+      simpa using abs_add_le (z.im - z₀.im) z₀.im
+    linarith
+  have hre : |z.re - z₀.re| ≤ 1 := by
+    have hr := Complex.abs_re_le_norm (z - z₀)
+    simp only [Complex.sub_re] at hr
+    linarith
+  have hre' : |t - z₀.re| ≤ |t - z.re| + 1 := by
+    have htri := abs_add_le (t - z.re) (z.re - z₀.re)
+    have heq : t - z₀.re = (t - z.re) + (z.re - z₀.re) := by ring
+    rw [heq]
+    exact htri.trans (add_le_add_right hre _)
+  have hsum : 1 + |t - z₀.re| ≤ 2 * (1 + |t - z.re|) := by
+    nlinarith [abs_nonneg (t - z.re)]
+  have hDsq : (1 + |t - z₀.re|) ^ 2 ≤ 4 * (1 + |t - z.re|) ^ 2 := by
+    have hsq := (sq_le_sq₀ (by positivity : 0 ≤ 1 + |t - z₀.re|)
+      (by positivity : 0 ≤ 2 * (1 + |t - z.re|))).mpr hsum
+    nlinarith
+  have hDz : 0 < (1 + |t - z.re|) ^ 2 := sq_pos_of_pos (by positivity)
+  have hD0 : 0 < (1 + |t - z₀.re|) ^ 2 := sq_pos_of_pos (by positivity)
+  have h := norm_smoothKernel_le_aux hab hg hgd ha hb hda hdb ((t : ℂ) - z)
+  have hexp : Real.exp ((max |a| |b|) * |((t : ℂ) - z).im|) ≤
+      Real.exp ((max |a| |b|) * (|z₀.im| + 1)) := by
+    apply Real.exp_le_exp.mpr
+    apply mul_le_mul_of_nonneg_left _ (by positivity : 0 ≤ max |a| |b|)
+    simpa using him
+  have h1 : ‖smoothKernel a b g ((t : ℂ) - z)‖ ≤ C / (1 + |t - z.re|) ^ 2 := by
+    apply h.trans
+    apply div_le_div_of_nonneg_right _ (sq_nonneg _)
+    exact mul_le_mul_of_nonneg_left hexp (by positivity : 0 ≤ 4 * A)
+  have h2 : C / (1 + |t - z.re|) ^ 2 ≤ 4 * C / (1 + |t - z₀.re|) ^ 2 := by
+    apply (div_le_div_iff₀ hDz hD0).mpr
+    calc
+      C * (1 + |t - z₀.re|) ^ 2 ≤ C * (4 * (1 + |t - z.re|) ^ 2) :=
+        mul_le_mul_of_nonneg_left hDsq hC
+      _ = (4 * C) * (1 + |t - z.re|) ^ 2 := by ring
+  calc
+    _ ≤ C / (1 + |t - z.re|) ^ 2 := h1
+    _ ≤ 4 * C / (1 + |t - z₀.re|) ^ 2 := h2
+    _ = _ := by dsimp [C, A]; ring
 
 lemma norm_smoothKernel_le {a b : ℝ} (hab : a ≤ b) {χ : ℝ → ℂ}
     (hχ : ContDiff ℝ 1 χ) (hχd : ContDiff ℝ 1 (deriv χ)) (ha : χ a = 0) (hb : χ b = 0)

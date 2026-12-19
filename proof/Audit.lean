@@ -10,6 +10,7 @@ import Proof
 #print axioms Sine.hasDerivAt_finiteFourierLaplace
 #print axioms Sine.deriv_finiteFourierLaplace
 #print axioms Sine.hasDerivAt_smoothKernel_sub
+#print axioms Sine.norm_smoothKernel_uniform
 #print axioms Sine.expTransform_mul_eq_neg_deriv
 #print axioms Sine.expTransform_sq_eq_second_deriv
 #print axioms Sine.finiteFourierLaplace_eq_second_deriv_div
