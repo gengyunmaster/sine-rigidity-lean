@@ -154,4 +154,56 @@ theorem integrable_smoothConvolution_integrand {a b : ℝ} (hab : a ≤ b) {χ f
       mul_le_mul (hf t) hbound (norm_nonneg _) zero_le_one
     _ = K * ((1 + |t - z.re|) ^ 2)⁻¹ := one_mul _
 
+/-- Smooth convolutions are entire when the original and derivative kernels satisfy the decay hypotheses. -/
+theorem differentiable_smoothConvolution {a b : ℝ} (hab : a ≤ b) {χ f : ℝ → ℂ}
+    (hχ : ContDiff ℝ 1 χ) (hχd : ContDiff ℝ 1 (deriv χ)) (ha : χ a = 0) (hb : χ b = 0)
+    (hda : deriv χ a = 0) (hdb : deriv χ b = 0)
+    (hg : ContDiff ℝ 1 (fun s => χ s * (Complex.I * s)))
+    (hgd : ContDiff ℝ 1 (deriv fun s => χ s * (Complex.I * s)))
+    (hga : (fun s => χ s * (Complex.I * s)) a = 0)
+    (hgb : (fun s => χ s * (Complex.I * s)) b = 0)
+    (hgda : deriv (fun s => χ s * (Complex.I * s)) a = 0)
+    (hgdb : deriv (fun s => χ s * (Complex.I * s)) b = 0)
+    (hfm : AEStronglyMeasurable f volume) (hf : ∀ t, ‖f t‖ ≤ 1) :
+    Differentiable ℂ (smoothConvolution a b χ f) := by
+  intro z₀
+  let K : ℝ := 16 *
+    ((∫ s in a..b, ‖(fun s => χ s * (Complex.I * s)) s‖) +
+      (∫ s in a..b, ‖deriv (deriv fun s => χ s * (Complex.I * s)) s‖)) *
+    Real.exp ((max |a| |b|) * (|z₀.im| + 1))
+  have hmajor : Integrable fun t : ℝ => K * ((1 + |t - z₀.re|) ^ 2)⁻¹ :=
+    (integrable_inv_one_add_abs_sq_sub z₀.re).const_mul K
+  have hmeas (z : ℂ) : AEStronglyMeasurable
+      (fun t : ℝ => f t * smoothKernel a b χ ((t : ℂ) - z)) volume :=
+    hfm.mul ((continuous_smoothKernel hχ.continuous).comp (by fun_prop)).aestronglyMeasurable
+  have hmeasDeriv : AEStronglyMeasurable
+      (fun t : ℝ => f t * smoothKernel a b (fun s => χ s * (Complex.I * s)) ((t : ℂ) - z₀)) volume :=
+    hfm.mul ((continuous_smoothKernel hg.continuous).comp (by fun_prop)).aestronglyMeasurable
+  have hInt : HasDerivAt
+      (fun z : ℂ => ∫ t : ℝ, f t * smoothKernel a b χ ((t : ℂ) - z))
+      (∫ t : ℝ, f t * smoothKernel a b (fun s => χ s * (Complex.I * s)) ((t : ℂ) - z₀)) z₀ := by
+    refine (hasDerivAt_integral_of_dominated_loc_of_deriv_le
+      (F' := fun z t => f t * smoothKernel a b (fun s => χ s * (Complex.I * s)) ((t : ℂ) - z))
+      (bound := fun t => K * ((1 + |t - z₀.re|) ^ 2)⁻¹)
+      (ball_mem_nhds z₀ one_pos)
+      (.of_forall hmeas)
+      (integrable_smoothConvolution_integrand hab hχ hχd ha hb hda hdb hfm hf z₀)
+      hmeasDeriv
+      (.of_forall fun t z hz => ?_)
+      hmajor
+      (.of_forall fun t z _ => ?_)).2
+    · have hk := norm_smoothKernel_uniform hab hg hgd hga hgb hgda hgdb z₀ z hz t
+      change ‖f t * smoothKernel a b (fun s => χ s * (Complex.I * s)) ((t : ℂ) - z)‖ ≤ _
+      rw [norm_mul]
+      calc
+        ‖f t‖ * ‖smoothKernel a b (fun s => χ s * (Complex.I * s)) ((t : ℂ) - z)‖ ≤
+            1 * (K * ((1 + |t - z₀.re|) ^ 2)⁻¹) :=
+          mul_le_mul (hf t) (by simpa [K] using hk) (norm_nonneg _) zero_le_one
+        _ = K * ((1 + |t - z₀.re|) ^ 2)⁻¹ := one_mul _
+    · exact (hasDerivAt_smoothKernel_sub (a := a) (b := b) hχ.continuous t z).const_mul (f t)
+  have h := hInt.const_mul (2 * Real.pi : ℂ)⁻¹
+  change DifferentiableAt ℂ (fun z : ℂ => (2 * Real.pi : ℂ)⁻¹ *
+    ∫ t : ℝ, f t * smoothKernel a b χ ((t : ℂ) - z)) z₀
+  exact h.differentiableAt
+
 end Sine

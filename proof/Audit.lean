@@ -18,3 +18,4 @@ import Proof
 #print axioms Sine.norm_finiteFourierLaplace_le_real_denominator
 #print axioms Sine.norm_smoothKernel_le
 #print axioms Sine.integrable_smoothConvolution_integrand
+#print axioms Sine.differentiable_smoothConvolution
