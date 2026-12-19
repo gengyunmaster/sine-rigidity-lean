@@ -29,7 +29,7 @@ jobs:
           lint: false
           use-mathlib-cache: true
           axiom-audit: true
-          axiom-audit-root: Sine
+          axiom-audit-root: Proof
       - name: Print core theorem axioms
         working-directory: proof
         run: lake env lean Audit.lean
