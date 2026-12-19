@@ -1,0 +1,17 @@
+# Mathematical References and Provenance
+
+The Lean implementation in this repository was written for this project and is distributed under the MIT License.
+
+The proof strategy uses classical exponential-type and Riesz-interpolation methods. Useful mathematical references include:
+
+- R. P. Boas, Jr., *Entire Functions*, Academic Press, 1954.
+- C. Frappier and P. Olivier, *Inequalities and representation formulas for functions of exponential type*, Journal of the Australian Mathematical Society, Series A 58 (1995), 15–26.
+- T. Murakami, *Sharp asymptotics of Harris–Markov constants and pointwise sensitivity of homogeneous Walsh polynomials*, 2026, for a recent account of a finite Riesz-interpolation proof of the sharp Bernstein inequality.
+
+No source code from the FHKL Harris–Markov repository is included in this repository. The finite-contour argument, node estimates, removable singularities, and rigidity arguments are implemented here in separate project-specific modules.
+
+# External Dependencies
+
+Lake dependencies are fetched from their upstream repositories and are not vendored in this repository; the `.lake` directory is excluded from version control. Their exact source revisions are recorded in `proof/lake-manifest.json`.
+
+Lean, Mathlib, Batteries, Qq, Aesop, ProofWidgets, import-graph, LeanSearchClient, and Plausible use the Apache License 2.0. `lean4-cli` uses the MIT License. These projects retain their own copyright and license notices.
