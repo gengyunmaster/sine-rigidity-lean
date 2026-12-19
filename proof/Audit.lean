@@ -12,3 +12,5 @@ import Proof
 #print axioms Sine.finiteFourierLaplace_eq_second_deriv_div
 #print axioms Sine.norm_finiteFourierLaplace_le_div_norm_sq
 #print axioms Sine.norm_finiteFourierLaplace_le_real_denominator
+#print axioms Sine.norm_smoothKernel_le
+#print axioms Sine.integrable_smoothConvolution_integrand

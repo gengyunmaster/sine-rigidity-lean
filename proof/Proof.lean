@@ -7,3 +7,4 @@ import Proof.FiniteTransform
 import Proof.TransformIntegration
 import Proof.TransformDecay
 import Proof.TransformRealDecay
+import Proof.SmoothConvolution
