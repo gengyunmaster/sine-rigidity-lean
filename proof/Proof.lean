@@ -14,3 +14,4 @@ import Proof.BoundedKernelFubini
 import Proof.FrequencySpaceFubini
 import Proof.CutoffKernel
 import Proof.ConvolutionPairing
+import Proof.ConvolutionAEEq

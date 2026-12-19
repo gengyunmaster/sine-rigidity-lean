@@ -32,3 +32,4 @@ import Proof
 #print axioms Sine.integral_frequency_space_swap
 #print axioms Sine.cutoffKernelIntegral
 #print axioms Sine.pairing_eq_smoothConvolution
+#print axioms Sine.ae_smoothConvolution_eq
