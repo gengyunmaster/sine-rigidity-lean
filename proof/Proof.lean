@@ -16,3 +16,4 @@ import Proof.CutoffKernel
 import Proof.ConvolutionPairing
 import Proof.ConvolutionAEEq
 import Proof.BandCutoff
+import Proof.EntireRepresentative

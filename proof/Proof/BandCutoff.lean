@@ -84,6 +84,13 @@ lemma bandCutoff_one_of_abs_lt {B : ℝ} (hB : 1 < B) {x : ℝ}
   rw [bandCutoff, (cutoffBump B hB).one_of_mem_closedBall hmem]
   simp
 
+lemma bandCutoff_one_on_inner {B : ℝ} (hB : 1 < B) :
+    ∀ x ∈ Set.Ioo (-cutoffRadius B) (cutoffRadius B), bandCutoff B hB x = 1 := by
+  intro x hx
+  apply bandCutoff_one_of_abs_lt hB
+  rw [abs_lt]
+  exact hx
+
 lemma bandCutoff_deriv_zero_of_abs_gt {B : ℝ} (hB : 1 < B) {x : ℝ} (hx : B < |x|) :
     deriv (bandCutoff B hB) x = 0 := by
   have hmem : x ∉ tsupport (cutoffBump B hB) := by
@@ -133,6 +140,15 @@ lemma bandCutoff_deriv_integrationRadius_right (B : ℝ) (hB : 1 < B) :
   apply bandCutoff_deriv_zero_of_abs_gt hB
   rw [abs_of_pos (by linarith [one_lt_integrationRadius hB] : 0 < integrationRadius B)]
   exact integrationRadius_gt hB
+
+lemma bandCutoff_zero_integrationRadius_outside {B : ℝ} (hB : 1 < B) {x : ℝ}
+    (hx : x ∉ Set.Ioc (-integrationRadius B) (integrationRadius B)) : bandCutoff B hB x = 0 := by
+  apply bandCutoff_zero_of_abs_ge hB
+  by_contra habs
+  have hlt : |x| < integrationRadius B :=
+    (lt_of_not_ge habs).trans (integrationRadius_gt hB)
+  rw [abs_lt] at hlt
+  exact hx ⟨hlt.1, hlt.2.le⟩
 
 lemma bandCutoff_contDiff_one (B : ℝ) (hB : 1 < B) : ContDiff ℝ 1 (bandCutoff B hB) :=
   (bandCutoff_contDiff B hB).of_le (by norm_num)
