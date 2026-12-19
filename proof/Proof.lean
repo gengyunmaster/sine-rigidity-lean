@@ -6,3 +6,4 @@ import Proof.ExponentialEnvelope
 import Proof.FiniteTransform
 import Proof.TransformIntegration
 import Proof.TransformDecay
+import Proof.TransformRealDecay

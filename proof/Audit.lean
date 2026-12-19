@@ -11,3 +11,4 @@ import Proof
 #print axioms Sine.expTransform_sq_eq_second_deriv
 #print axioms Sine.finiteFourierLaplace_eq_second_deriv_div
 #print axioms Sine.norm_finiteFourierLaplace_le_div_norm_sq
+#print axioms Sine.norm_finiteFourierLaplace_le_real_denominator
