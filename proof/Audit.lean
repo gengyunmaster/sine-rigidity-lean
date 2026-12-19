@@ -19,3 +19,4 @@ import Proof
 #print axioms Sine.norm_smoothKernel_le
 #print axioms Sine.integrable_smoothConvolution_integrand
 #print axioms Sine.differentiable_smoothConvolution
+#print axioms Sine.norm_smoothConvolution_le

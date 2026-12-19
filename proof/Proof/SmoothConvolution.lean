@@ -206,4 +206,64 @@ theorem differentiable_smoothConvolution {a b : ℝ} (hab : a ≤ b) {χ f : ℝ
     ∫ t : ℝ, f t * smoothKernel a b χ ((t : ℂ) - z)) z₀
   exact h.differentiableAt
 
+lemma integral_inv_one_add_abs_sq_sub_le (c : ℝ) :
+    (∫ t : ℝ, ((1 + |t - c|) ^ 2)⁻¹) ≤ Real.pi := by
+  have hfi := integrable_inv_one_add_abs_sq_sub c
+  have hmajor : Integrable fun t : ℝ => (1 + (t - c) ^ 2)⁻¹ :=
+    integrable_inv_one_add_sq.comp_sub_right c
+  calc
+    (∫ t : ℝ, ((1 + |t - c|) ^ 2)⁻¹) ≤ ∫ t : ℝ, (1 + (t - c) ^ 2)⁻¹ := by
+      apply integral_mono hfi hmajor
+      intro t
+      have hsq : 1 + (t - c) ^ 2 ≤ (1 + |t - c|) ^ 2 := by
+        nlinarith [sq_abs (t - c), abs_nonneg (t - c)]
+      simpa [one_div] using one_div_le_one_div_of_le
+        (show 0 < 1 + (t - c) ^ 2 by positivity) hsq
+    _ = Real.pi := by
+      rw [integral_sub_right_eq_self (μ := volume) (fun x : ℝ => (1 + x ^ 2)⁻¹) c]
+      exact integral_univ_inv_one_add_sq
+
+/-- The smooth convolution has exponential growth in the imaginary direction only. -/
+theorem norm_smoothConvolution_le {a b : ℝ} (hab : a ≤ b) {χ f : ℝ → ℂ}
+    (hχ : ContDiff ℝ 1 χ) (hχd : ContDiff ℝ 1 (deriv χ)) (ha : χ a = 0) (hb : χ b = 0)
+    (hda : deriv χ a = 0) (hdb : deriv χ b = 0) (hf : ∀ t, ‖f t‖ ≤ 1) (z : ℂ) :
+    ‖smoothConvolution a b χ f z‖ ≤
+      2 * ((∫ t in a..b, ‖χ t‖) + (∫ t in a..b, ‖deriv (deriv χ) t‖)) *
+        Real.exp ((max |a| |b|) * |z.im|) := by
+  let K : ℝ := 4 * ((∫ t in a..b, ‖χ t‖) + (∫ t in a..b, ‖deriv (deriv χ) t‖)) *
+    Real.exp ((max |a| |b|) * |z.im|)
+  have hK : 0 ≤ K := by
+    dsimp [K]
+    have h0 : 0 ≤ ∫ t in a..b, ‖χ t‖ := intervalIntegral.integral_nonneg hab fun _ _ => norm_nonneg _
+    have h2 : 0 ≤ ∫ t in a..b, ‖deriv (deriv χ) t‖ :=
+      intervalIntegral.integral_nonneg hab fun _ _ => norm_nonneg _
+    positivity
+  have hmajor : Integrable fun t : ℝ => K * ((1 + |t - z.re|) ^ 2)⁻¹ :=
+    (integrable_inv_one_add_abs_sq_sub z.re).const_mul K
+  have hInt : ‖∫ t : ℝ, f t * smoothKernel a b χ ((t : ℂ) - z)‖ ≤ K * Real.pi := by
+    calc
+      _ ≤ ∫ t : ℝ, K * ((1 + |t - z.re|) ^ 2)⁻¹ := by
+        apply norm_integral_le_of_norm_le hmajor
+        filter_upwards with t
+        have hbound : ‖smoothKernel a b χ ((t : ℂ) - z)‖ ≤ K * ((1 + |t - z.re|) ^ 2)⁻¹ := by
+          have h := norm_smoothKernel_le hab hχ hχd ha hb hda hdb ((t : ℂ) - z)
+          simpa [K, div_eq_mul_inv, Complex.sub_re, Complex.sub_im, abs_sub_comm] using h
+        change ‖f t * smoothKernel a b χ ((t : ℂ) - z)‖ ≤ _
+        rw [norm_mul]
+        calc
+          _ ≤ 1 * (K * ((1 + |t - z.re|) ^ 2)⁻¹) :=
+            mul_le_mul (hf t) hbound (norm_nonneg _) zero_le_one
+          _ = _ := one_mul _
+      _ = K * ∫ t : ℝ, ((1 + |t - z.re|) ^ 2)⁻¹ := by rw [integral_const_mul]
+      _ ≤ K * Real.pi := mul_le_mul_of_nonneg_left (integral_inv_one_add_abs_sq_sub_le z.re) hK
+  have hconst : ‖(2 * Real.pi : ℂ)⁻¹‖ = (2 * Real.pi)⁻¹ := by
+    simp [norm_inv, Complex.norm_real, Real.norm_eq_abs]
+  rw [smoothConvolution, norm_mul, hconst]
+  calc
+    (2 * Real.pi)⁻¹ * ‖∫ t : ℝ, f t * smoothKernel a b χ ((t : ℂ) - z)‖ ≤
+        (2 * Real.pi)⁻¹ * (K * Real.pi) :=
+      mul_le_mul_of_nonneg_left hInt (inv_nonneg.mpr (by positivity))
+    _ = K / 2 := by field_simp [Real.pi_ne_zero]
+    _ = _ := by dsimp [K]; ring
+
 end Sine
