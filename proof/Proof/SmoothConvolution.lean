@@ -18,7 +18,7 @@ namespace Sine
   finiteFourierLaplace a b χ (-w)
 
 /-- Convolution of a function with a translated smooth Fourier-Laplace kernel. -/
-def smoothConvolution (a b : ℝ) (χ f : ℝ → ℂ) (z : ℂ) : ℂ :=
+@[expose] def smoothConvolution (a b : ℝ) (χ f : ℝ → ℂ) (z : ℂ) : ℂ :=
   (2 * Real.pi : ℂ)⁻¹ * ∫ t : ℝ, f t * smoothKernel a b χ ((t : ℂ) - z)
 
 lemma continuous_smoothKernel {a b : ℝ} {χ : ℝ → ℂ} (hχ : Continuous χ) :
@@ -153,6 +153,21 @@ theorem integrable_smoothConvolution_integrand {a b : ℝ} (hab : a ≤ b) {χ f
         1 * (K * ((1 + |t - z.re|) ^ 2)⁻¹) :=
       mul_le_mul (hf t) hbound (norm_nonneg _) zero_le_one
     _ = K * ((1 + |t - z.re|) ^ 2)⁻¹ := one_mul _
+
+/-- The real-line restriction of a smooth kernel is integrable. -/
+theorem integrable_smoothKernel_real {a b : ℝ} (hab : a ≤ b) {χ : ℝ → ℂ}
+    (hχ : ContDiff ℝ 1 χ) (hχd : ContDiff ℝ 1 (deriv χ)) (ha : χ a = 0) (hb : χ b = 0)
+    (hda : deriv χ a = 0) (hdb : deriv χ b = 0) :
+    Integrable (fun x : ℝ => smoothKernel a b χ (x : ℂ)) volume := by
+  let K : ℝ := 4 * ((∫ t in a..b, ‖χ t‖) + (∫ t in a..b, ‖deriv (deriv χ) t‖))
+  have hmajor : Integrable fun x : ℝ => K * ((1 + |x|) ^ 2)⁻¹ := by
+    simpa using (integrable_inv_one_add_abs_sq_sub 0).const_mul K
+  have hcont : Continuous fun x : ℝ => smoothKernel a b χ (x : ℂ) :=
+    (continuous_smoothKernel hχ.continuous).comp Complex.continuous_ofReal
+  apply Integrable.mono' hmajor hcont.aestronglyMeasurable
+  filter_upwards with x
+  have h := norm_smoothKernel_le hab hχ hχd ha hb hda hdb (x : ℂ)
+  simpa [K, div_eq_mul_inv] using h
 
 /-- Smooth convolutions are entire when the original and derivative kernels satisfy the decay hypotheses. -/
 theorem differentiable_smoothConvolution {a b : ℝ} (hab : a ≤ b) {χ f : ℝ → ℂ}

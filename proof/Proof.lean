@@ -13,3 +13,4 @@ import Proof.SpectralResidual
 import Proof.BoundedKernelFubini
 import Proof.FrequencySpaceFubini
 import Proof.CutoffKernel
+import Proof.ConvolutionPairing

@@ -18,6 +18,7 @@ import Proof
 #print axioms Sine.norm_finiteFourierLaplace_le_real_denominator
 #print axioms Sine.norm_smoothKernel_le
 #print axioms Sine.integrable_smoothConvolution_integrand
+#print axioms Sine.integrable_smoothKernel_real
 #print axioms Sine.differentiable_smoothConvolution
 #print axioms Sine.norm_smoothConvolution_le
 #print axioms Sine.unitForward_apply
@@ -30,3 +31,4 @@ import Proof
 #print axioms Sine.integral_bounded_kernel_swap
 #print axioms Sine.integral_frequency_space_swap
 #print axioms Sine.cutoffKernelIntegral
+#print axioms Sine.pairing_eq_smoothConvolution
