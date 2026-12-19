@@ -28,3 +28,4 @@ import Proof
 #print axioms Sine.spectralResidual_pairing
 #print axioms Sine.pairing_eq_cutoff
 #print axioms Sine.integral_bounded_kernel_swap
+#print axioms Sine.integral_frequency_space_swap

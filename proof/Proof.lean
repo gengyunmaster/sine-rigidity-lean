@@ -11,3 +11,4 @@ import Proof.SmoothConvolution
 import Proof.UnitFourier
 import Proof.SpectralResidual
 import Proof.BoundedKernelFubini
+import Proof.FrequencySpaceFubini
