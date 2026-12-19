@@ -20,3 +20,5 @@ import Proof
 #print axioms Sine.integrable_smoothConvolution_integrand
 #print axioms Sine.differentiable_smoothConvolution
 #print axioms Sine.norm_smoothConvolution_le
+#print axioms Sine.unitForward_apply
+#print axioms Sine.unitInverse_apply
