@@ -23,5 +23,7 @@ import Proof
 #print axioms Sine.unitForward_apply
 #print axioms Sine.unitInverse_apply
 #print axioms Sine.unitForward_unitInverse
+#print axioms Sine.unitForward_sub
 #print axioms Sine.tsupport_spectralResidual_subset
 #print axioms Sine.spectralResidual_pairing
+#print axioms Sine.pairing_eq_cutoff

@@ -51,4 +51,26 @@ theorem spectralResidual_pairing {f χ : ℝ → ℂ} (hf : IsUnitBandlimited f)
     ∫ t : ℝ, f t * unitForward (spectralResidual χ η) t = 0 :=
   hf _ (tsupport_spectralResidual_subset hχ ha hb hone η)
 
+/-- The original test pairing agrees with the pairing after applying the frequency cutoff. -/
+theorem pairing_eq_cutoff {f χ : ℝ → ℂ} (hf : IsUnitBandlimited f)
+    (hfm : AEStronglyMeasurable f volume) (hfb : ∀ t, ‖f t‖ ≤ 1)
+    (hχ : χ.HasTemperateGrowth) {a b : ℝ} (ha : a < -1) (hb : 1 < b)
+    (hone : ∀ x ∈ Set.Ioo a b, χ x = 1) (φ : 𝓢(ℝ, ℂ)) :
+    (∫ t : ℝ, f t * φ t) =
+      ∫ t : ℝ, f t * unitForward (SchwartzMap.smulLeftCLM ℂ χ (unitInverse φ)) t := by
+  let B : 𝓢(ℝ, ℂ) := unitForward (SchwartzMap.smulLeftCLM ℂ χ (unitInverse φ))
+  have hIA : Integrable fun t : ℝ => f t * φ t :=
+    φ.integrable.bdd_mul hfm (.of_forall hfb)
+  have hIB : Integrable fun t : ℝ => f t * B t :=
+    B.integrable.bdd_mul hfm (.of_forall hfb)
+  have hzero := spectralResidual_pairing hf hχ ha hb hone (unitInverse φ)
+  have hfun : (fun t : ℝ => f t * unitForward (spectralResidual χ (unitInverse φ)) t) =
+      (fun t : ℝ => f t * φ t - f t * B t) := by
+    funext t
+    dsimp [B, spectralResidual]
+    rw [unitForward_sub, unitForward_unitInverse]
+    simp [mul_sub]
+  rw [hfun, integral_sub hIA hIB] at hzero
+  exact sub_eq_zero.mp hzero
+
 end Sine

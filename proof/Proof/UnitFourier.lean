@@ -75,6 +75,10 @@ lemma unitInverse_mathlib (ψ : 𝓢(ℝ, ℂ)) (x : ℝ) :
   rw [SchwartzMap.compCLMOfContinuousLinearEquiv_apply]
   simp only [Function.comp_apply, unitScale_apply, SchwartzMap.fourierInv_coe]
 
+lemma unitForward_sub (ψ θ : 𝓢(ℝ, ℂ)) :
+    unitForward (ψ - θ) = unitForward ψ - unitForward θ := by
+  simp [unitForward, map_sub]
+
 /-- The normalized unit-frequency transforms are inverse to each other. -/
 theorem unitForward_unitInverse (ψ : 𝓢(ℝ, ℂ)) : unitForward (unitInverse ψ) = ψ := by
   ext t
