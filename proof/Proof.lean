@@ -9,3 +9,4 @@ import Proof.TransformDecay
 import Proof.TransformRealDecay
 import Proof.SmoothConvolution
 import Proof.UnitFourier
+import Proof.SpectralResidual
