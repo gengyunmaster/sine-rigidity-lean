@@ -19,17 +19,17 @@ noncomputable section
 namespace Sine
 
 /-- The inner radius of the standard frequency cutoff. -/
-def cutoffRadius (B : ℝ) : ℝ := (1 + B) / 2
+@[expose] def cutoffRadius (B : ℝ) : ℝ := (1 + B) / 2
 
 /-- A smooth radial cutoff with inner radius `(1+B)/2` and outer radius `B`. -/
-def cutoffBump (B : ℝ) (hB : 1 < B) : ContDiffBump (0 : ℝ) where
+@[expose] def cutoffBump (B : ℝ) (hB : 1 < B) : ContDiffBump (0 : ℝ) where
   rIn := cutoffRadius B
   rOut := B
   rIn_pos := by dsimp [cutoffRadius]; linarith
   rIn_lt_rOut := by dsimp [cutoffRadius]; linarith
 
 /-- The complex-valued standard frequency cutoff. -/
-def bandCutoff (B : ℝ) (hB : 1 < B) : ℝ → ℂ := fun x => ((cutoffBump B hB : ℝ → ℝ) x : ℂ)
+@[expose] def bandCutoff (B : ℝ) (hB : 1 < B) : ℝ → ℂ := fun x => ((cutoffBump B hB : ℝ → ℝ) x : ℂ)
 
 lemma cutoffRadius_pos {B : ℝ} (hB : 1 < B) : 0 < cutoffRadius B := by
   dsimp [cutoffRadius]
@@ -102,7 +102,7 @@ lemma bandCutoff_deriv_zero_of_abs_gt {B : ℝ} (hB : 1 < B) {x : ℝ} (hx : B <
   exact h.deriv
 
 /-- The integration radius leaves a positive margin outside the cutoff's support. -/
-def integrationRadius (B : ℝ) : ℝ := 2 * B - 1
+@[expose] def integrationRadius (B : ℝ) : ℝ := 2 * B - 1
 
 lemma integrationRadius_gt {B : ℝ} (hB : 1 < B) : B < integrationRadius B := by
   dsimp [integrationRadius]

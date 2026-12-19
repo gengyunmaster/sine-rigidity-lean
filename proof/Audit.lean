@@ -33,3 +33,10 @@ import Proof
 #print axioms Sine.cutoffKernelIntegral
 #print axioms Sine.pairing_eq_smoothConvolution
 #print axioms Sine.ae_smoothConvolution_eq
+
+#check Sine.sine_rigidity
+#check Sine.sine_rigidity_of_continuous
+#print axioms Sine.hasDerivAt_zero_of_ae_eq
+#print axioms Sine.norm_entireRepresentative_le
+#print axioms Sine.sine_rigidity
+#print axioms Sine.sine_rigidity_of_continuous

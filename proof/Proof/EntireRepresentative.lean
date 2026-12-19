@@ -2,6 +2,7 @@ module
 
 public import Proof.ConvolutionAEEq
 public import Proof.BandCutoff
+public import Proof.ExponentialEnvelope
 public import Mathlib.Analysis.Analytic.IsolatedZeros
 public import Mathlib.Analysis.Complex.CauchyIntegral
 public import Mathlib.MeasureTheory.Measure.OpenPos
@@ -17,7 +18,7 @@ noncomputable section
 namespace Sine
 
 /-- The entire convolution associated with a standard cutoff supported inside `[-B,B]`. -/
-def bandConvolution (B : ℝ) (hB : 1 < B) (f : ℝ → ℂ) : ℂ → ℂ :=
+@[expose] def bandConvolution (B : ℝ) (hB : 1 < B) (f : ℝ → ℂ) : ℂ → ℂ :=
   smoothConvolution (-integrationRadius B) (integrationRadius B) (bandCutoff B hB) f
 
 lemma differentiable_bandConvolution {B : ℝ} (hB : 1 < B) {f : ℝ → ℂ}
@@ -92,7 +93,7 @@ lemma bandConvolution_eq {B D : ℝ} (hB : 1 < B) (hD : 1 < D) {f : ℝ → ℂ}
     ((differentiable_bandConvolution hD hfm hfb).continuous.comp Complex.continuous_ofReal)) x
 
 /-- A canonical entire representative of a bounded unit-bandlimited function. -/
-def entireRepresentative (f : ℝ → ℂ) : ℂ → ℂ := bandConvolution 2 (by norm_num) f
+@[expose] def entireRepresentative (f : ℝ → ℂ) : ℂ → ℂ := bandConvolution 2 (by norm_num) f
 
 lemma differentiable_entireRepresentative {f : ℝ → ℂ} (hfm : AEStronglyMeasurable f volume)
     (hfb : ∀ t, ‖f t‖ ≤ 1) : Differentiable ℂ (entireRepresentative f) :=
@@ -107,5 +108,69 @@ lemma norm_entireRepresentative_real_le {f : ℝ → ℂ} (hf : IsUnitBandlimite
     (hfm : AEStronglyMeasurable f volume) (hfb : ∀ t, ‖f t‖ ≤ 1) (x : ℝ) :
     ‖entireRepresentative f (x : ℂ)‖ ≤ 1 :=
   norm_bandConvolution_real_le (by norm_num) hf hfm hfb x
+
+/-- The constant in the exponential bound for a standard cutoff convolution. -/
+def bandConvolutionBound (B : ℝ) (hB : 1 < B) : ℝ :=
+  2 * ((∫ t in -integrationRadius B..integrationRadius B, ‖bandCutoff B hB t‖) +
+    (∫ t in -integrationRadius B..integrationRadius B,
+      ‖deriv (deriv (bandCutoff B hB)) t‖))
+
+lemma bandConvolutionBound_nonneg (B : ℝ) (hB : 1 < B) : 0 ≤ bandConvolutionBound B hB := by
+  have hR : -integrationRadius B ≤ integrationRadius B := by
+    linarith [one_lt_integrationRadius hB]
+  have h0 : 0 ≤ ∫ t in -integrationRadius B..integrationRadius B, ‖bandCutoff B hB t‖ :=
+    intervalIntegral.integral_nonneg hR (fun _ _ => norm_nonneg _)
+  have h2 : 0 ≤ ∫ t in -integrationRadius B..integrationRadius B,
+      ‖deriv (deriv (bandCutoff B hB)) t‖ :=
+    intervalIntegral.integral_nonneg hR (fun _ _ => norm_nonneg _)
+  dsimp [bandConvolutionBound]
+  positivity
+
+lemma norm_bandConvolution_le {B : ℝ} (hB : 1 < B) {f : ℝ → ℂ} (hfb : ∀ t, ‖f t‖ ≤ 1)
+    (z : ℂ) : ‖bandConvolution B hB f z‖ ≤ bandConvolutionBound B hB *
+      Real.exp (integrationRadius B * |z.im|) := by
+  have hR : -integrationRadius B ≤ integrationRadius B := by
+    linarith [one_lt_integrationRadius hB]
+  change ‖smoothConvolution (-integrationRadius B) (integrationRadius B) (bandCutoff B hB) f z‖ ≤ _
+  simpa [bandConvolutionBound, abs_of_pos (by linarith [one_lt_integrationRadius hB] :
+    0 < integrationRadius B)] using
+    norm_smoothConvolution_le hR (bandCutoff_contDiff_one B hB)
+      (bandCutoff_deriv_contDiff_one B hB) (bandCutoff_zero_integrationRadius_left B hB)
+      (bandCutoff_zero_integrationRadius_right B hB) (bandCutoff_deriv_integrationRadius_left B hB)
+      (bandCutoff_deriv_integrationRadius_right B hB) hfb z
+
+lemma entireRepresentative_approx {f : ℝ → ℂ} (hf : IsUnitBandlimited f)
+    (hfm : AEStronglyMeasurable f volume) (hfb : ∀ t, ‖f t‖ ≤ 1) (ε : ℝ) (hε : 0 < ε) :
+    ∃ C : ℝ, 0 < C ∧ ∀ z, ‖entireRepresentative f z‖ ≤
+      C * Real.exp ((1 + ε) * |z.im|) := by
+  let B : ℝ := 1 + ε / 4
+  have hB : 1 < B := by dsimp [B]; linarith
+  let C : ℝ := 1 + bandConvolutionBound B hB
+  have hC : 0 < C := by
+    dsimp [C]
+    linarith [bandConvolutionBound_nonneg B hB]
+  refine ⟨C, hC, fun z => ?_⟩
+  have hR : integrationRadius B ≤ 1 + ε := by
+    dsimp [integrationRadius, B]
+    linarith
+  have heq : bandConvolution B hB f = entireRepresentative f :=
+    bandConvolution_eq hB (by norm_num) hf hfm hfb
+  rw [← heq]
+  calc
+    ‖bandConvolution B hB f z‖ ≤ bandConvolutionBound B hB *
+        Real.exp (integrationRadius B * |z.im|) := norm_bandConvolution_le hB hfb z
+    _ ≤ C * Real.exp (integrationRadius B * |z.im|) := by
+      apply mul_le_mul_of_nonneg_right _ (Real.exp_pos _).le
+      dsimp [C]
+      linarith
+    _ ≤ C * Real.exp ((1 + ε) * |z.im|) := by
+      apply mul_le_mul_of_nonneg_left _ hC.le
+      exact Real.exp_le_exp.mpr (mul_le_mul_of_nonneg_right hR (abs_nonneg _))
+
+lemma norm_entireRepresentative_le {f : ℝ → ℂ} (hf : IsUnitBandlimited f)
+    (hfm : AEStronglyMeasurable f volume) (hfb : ∀ t, ‖f t‖ ≤ 1) (z : ℂ) :
+    ‖entireRepresentative f z‖ ≤ Real.exp |z.im| :=
+  unit_envelope_of_approx (entireRepresentative f) (differentiable_entireRepresentative hfm hfb)
+    (norm_entireRepresentative_real_le hf hfm hfb) (entireRepresentative_approx hf hfm hfb) z
 
 end Sine

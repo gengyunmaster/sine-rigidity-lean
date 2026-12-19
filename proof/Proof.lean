@@ -17,3 +17,5 @@ import Proof.ConvolutionPairing
 import Proof.ConvolutionAEEq
 import Proof.BandCutoff
 import Proof.EntireRepresentative
+import Proof.AETransfer
+import Proof.SineRigidity
