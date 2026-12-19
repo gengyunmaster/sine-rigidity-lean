@@ -25,6 +25,14 @@ lemma continuous_smoothKernel {a b : ℝ} {χ : ℝ → ℂ} (hχ : Continuous �
     Continuous (smoothKernel a b χ) := by
   exact (differentiable_finiteFourierLaplace hχ).continuous.comp continuous_neg
 
+/-- The derivative of a translated smooth kernel with respect to the convolution parameter. -/
+theorem hasDerivAt_smoothKernel_sub {a b : ℝ} {χ : ℝ → ℂ} (hχ : Continuous χ) (t : ℝ) (z : ℂ) :
+    HasDerivAt (fun z : ℂ => smoothKernel a b χ ((t : ℂ) - z))
+      (smoothKernel a b (fun s => χ s * (Complex.I * s)) ((t : ℂ) - z)) z := by
+  have h := hasDerivAt_finiteFourierLaplace (a := a) (b := b) hχ (z - (t : ℂ))
+  have hcomp := h.comp z ((hasDerivAt_id z).sub_const (t : ℂ))
+  simpa [smoothKernel, Function.comp_def, neg_sub] using hcomp
+
 lemma norm_smoothKernel_le {a b : ℝ} (hab : a ≤ b) {χ : ℝ → ℂ}
     (hχ : ContDiff ℝ 1 χ) (hχd : ContDiff ℝ 1 (deriv χ)) (ha : χ a = 0) (hb : χ b = 0)
     (hda : deriv χ a = 0) (hdb : deriv χ b = 0) (w : ℂ) :
